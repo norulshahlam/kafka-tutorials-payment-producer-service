@@ -41,6 +41,12 @@ public class PaymentServiceImpl implements PaymentService {
     public PaymentRequest processPayment(PaymentRequest request) {
 
         PaymentTransactionEntity payment = modelMapper.map(request, PaymentTransactionEntity.class);
+
+        paymentRepository.findById(payment.getId()).ifPresent(
+                i -> {
+                    payment.setCreatedAt(i.getCreatedAt());
+                    payment.setUpdatedAt(i.getUpdatedAt());
+                });
         PaymentTransactionEntity saved = paymentRepository.save(payment);
         log.info("Payment transaction saved with id: [{}]", saved.getId());
         PaymentEvent paymentEvent = modelMapper.map(saved, PaymentEvent.class);
