@@ -2,14 +2,17 @@ package com.example.PaymentProducerService.impl;
 
 import com.example.PaymentProducerService.dto.PaymentRequest;
 import com.example.PaymentProducerService.entity.PaymentTransactionEntity;
+import com.example.PaymentProducerService.events.PaymentEvent;
 import com.example.PaymentProducerService.repository.PaymentRepository;
 import com.example.PaymentProducerService.service.PaymentService;
+import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+@Slf4j
 @Service
 public class PaymentServiceImpl implements PaymentService {
     @Value("${spring.kafka.topic.payment-request}")
@@ -30,7 +33,9 @@ public class PaymentServiceImpl implements PaymentService {
 
         PaymentTransactionEntity payment = modelMapper.map(request, PaymentTransactionEntity.class);
         PaymentTransactionEntity saved = paymentRepository.save(payment);
-        kafkaTemplate.send(paymentRequestTopic, saved.getId(), saved);
+        PaymentEvent paymentEvent = modelMapper.map(saved, PaymentEvent.class);
+        kafkaTemplate.send(paymentRequestTopic, saved.getId(), paymentEvent);
+        log.info("Payment event sent to topic: [{}] with payment value: [{}]", paymentRequestTopic, paymentEvent);
         return modelMapper.map(saved, PaymentRequest.class);
     }
 }

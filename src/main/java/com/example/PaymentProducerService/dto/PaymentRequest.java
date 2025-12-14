@@ -21,7 +21,7 @@ import java.time.OffsetDateTime;
 public class PaymentRequest {
 
     @Schema(type = "integer", example = "1", description = "Unique identifier")
-    private Long id;
+    private Integer id;
     @NotBlank
     @Schema(type = "string", example = "ACC123456", description = "Account number")
     private String accountNumber;
