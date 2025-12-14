@@ -3,15 +3,12 @@ package com.example.PaymentProducerService.dto;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 
 @Data
@@ -31,7 +28,9 @@ public class PaymentRequest {
     @Schema(type = "string", example = "PENDING", description = "Payment status")
     private String status;
     @JsonFormat(pattern = "dd-MM-yyyy'T'HH:mm:ssXXX")
+    @Schema(type = "string", example = "2025-12-14T17:37:06.396Z", description = "Creation timestamp")
     private OffsetDateTime createdAt;
+    @Schema(type = "string", example = "2025-12-15T18:00:00.000Z", description = "Last update timestamp")
     @JsonFormat(pattern = "dd-MM-yyyy'T'HH:mm:ssXXX")
     private OffsetDateTime updatedAt;
 }

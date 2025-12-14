@@ -1,12 +1,12 @@
 package com.example.PaymentProducerService.events;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 
 @Data
@@ -18,6 +18,8 @@ public class PaymentEvent {
     private String accountNumber;
     private BigDecimal amount;
     private String status;
+    @JsonFormat(pattern = "dd-MM-yyyy'T'HH:mm:ssXXX")
     private OffsetDateTime createdAt;
+    @JsonFormat(pattern = "dd-MM-yyyy'T'HH:mm:ssXXX")
     private OffsetDateTime updatedAt;
 }

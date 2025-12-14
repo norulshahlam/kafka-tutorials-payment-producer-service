@@ -46,7 +46,8 @@ public class PaymentServiceImpl implements PaymentService {
         PaymentEvent paymentEvent = modelMapper.map(saved, PaymentEvent.class);
         kafkaTemplate.send(paymentRequestTopic, saved.getId(), paymentEvent);
         log.info("Payment event sent to topic: [{}] with payment value: [{}]", paymentRequestTopic, paymentEvent);
-        return modelMapper.map(saved, PaymentRequest.class);
+        PaymentRequest paymentRequest = modelMapper.map(saved, PaymentRequest.class);
+        return paymentRequest;
     }
 
     private void callRemoteServce() throws Exception {

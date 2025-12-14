@@ -1,12 +1,15 @@
 package com.example.PaymentProducerService.entity;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.persistence.*;
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 
 @Entity
@@ -32,9 +35,11 @@ public class PaymentTransactionEntity {
 
     @CreationTimestamp
     @Column(name = "created_at")
+    @JsonFormat(pattern = "dd-MM-yyyy'T'HH:mm:ssXXX")
     private OffsetDateTime createdAt;
 
     @Column(name = "updated_at")
     @UpdateTimestamp
+    @JsonFormat(pattern = "dd-MM-yyyy'T'HH:mm:ssXXX")
     private OffsetDateTime updatedAt;
 }
