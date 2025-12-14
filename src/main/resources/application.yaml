@@ -30,6 +30,9 @@ spring:
       key-serializer: org.apache.kafka.common.serialization.IntegerSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
       transaction-id-prefix: transfer-service-${random.value}-
+      topic:
+        payment-request: payment-request-topic
+        payment-validate: payment-validate-topic
       acks: all
       properties:
         enable:
@@ -54,6 +57,3 @@ spring:
       org.springframework.transaction: DEBUG
       org.springframework.orm.jpa.JpaTransactionManager: DEBUG
       org.apache.kafka.clients.producer.internals.TransactionManager: DEBUG
-
-deposit-money-topic: deposit-money-topic
-withdraw-money-topic: withdraw-money-topic
