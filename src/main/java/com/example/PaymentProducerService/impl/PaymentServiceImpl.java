@@ -26,9 +26,11 @@ public class PaymentServiceImpl implements PaymentService {
 
     @Transactional("transactionManager")
     @Override
-    public void processPayment(PaymentRequest request) {
+    public PaymentRequest processPayment(PaymentRequest request) {
+
         PaymentTransactionEntity payment = modelMapper.map(request, PaymentTransactionEntity.class);
         PaymentTransactionEntity saved = paymentRepository.save(payment);
         kafkaTemplate.send(paymentRequestTopic, saved.getId(), saved);
+        return modelMapper.map(saved, PaymentRequest.class);
     }
 }

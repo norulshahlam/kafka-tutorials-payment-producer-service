@@ -3,7 +3,6 @@ package com.example.PaymentProducerService.controller;
 import com.example.PaymentProducerService.dto.PaymentRequest;
 import com.example.PaymentProducerService.service.PaymentService;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -21,8 +20,8 @@ public class PaymentController {
     }
 
     @PostMapping
-    public ResponseEntity<Void> createPayment(@RequestBody @Valid PaymentRequest request) {
+    public ResponseEntity<PaymentRequest> createPayment(@RequestBody @Valid PaymentRequest request) {
         paymentService.processPayment(request);
-        return ResponseEntity.ok().build();
+        return ResponseEntity.ok(paymentService.processPayment(request));
     }
 }
