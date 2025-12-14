@@ -8,13 +8,21 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-/**
- * @author NORUL
- */
 @RestControllerAdvice
 @Slf4j
 public class GlobalExceptionHandler {
 
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    @ExceptionHandler({PaymentServiceException.class})
+    public MyCustomException handleBaseException(HttpServletRequest req, PaymentServiceException e) {
+        log.error("Error: \n{}", e);
+        String errorMessage = e.getMessage();
+        String endpoint = req.getRequestURI();
+        log.error("\nrequestUrl : {}, \noccurred an error : {}, \ndetail : {}", endpoint, errorMessage, e.getLocalizedMessage());
+        return MyCustomException.builder()
+                .errorMessage(errorMessage)
+                .build();
+    }
 
     /**
      * For all other unexpected exceptions
@@ -27,11 +35,11 @@ public class GlobalExceptionHandler {
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     @ExceptionHandler({Exception.class})
     @ResponseBody
-    public PaymentServiceException handleBaseException(HttpServletRequest req, Exception e) {
+    public String handleBaseException(HttpServletRequest req, Exception e) {
         log.error("Error: \n{}", e);
         String errorMessage = e.getMessage();
         String endpoint = req.getRequestURI();
         log.error("\nrequestUrl : {}, \noccurred an error : {}, \ndetail : {}", endpoint, errorMessage, e.getLocalizedMessage());
-        return new PaymentServiceException(errorMessage);
+        return errorMessage;
     }
 }
