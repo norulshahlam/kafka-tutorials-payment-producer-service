@@ -2,6 +2,7 @@ package com.example.PaymentProducerService.controller;
 
 import com.example.PaymentProducerService.dto.PaymentRequest;
 import com.example.PaymentProducerService.service.PaymentService;
+import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -19,6 +20,7 @@ public class PaymentController {
         this.paymentService = paymentService;
     }
 
+    @Operation(summary = "Create a new payment transaction. Status will be set to PENDING as default.")
     @PostMapping
     public ResponseEntity<PaymentRequest> createPayment(@RequestBody @Valid PaymentRequest request) {
         paymentService.processPayment(request);
