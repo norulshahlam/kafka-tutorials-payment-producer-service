@@ -18,8 +18,6 @@ public class PaymentEvent {
     private String accountNumber;
     private BigDecimal amount;
     private String status;
-    @JsonFormat(pattern = "dd-MM-yyyy'T'HH:mm:ssXXX")
     private OffsetDateTime createdAt;
-    @JsonFormat(pattern = "dd-MM-yyyy'T'HH:mm:ssXXX")
     private OffsetDateTime updatedAt;
 }

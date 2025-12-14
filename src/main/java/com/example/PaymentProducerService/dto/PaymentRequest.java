@@ -28,9 +28,9 @@ public class PaymentRequest {
     @Schema(type = "string", example = "PENDING", description = "Payment status")
     private String status;
     @JsonFormat(pattern = "dd-MM-yyyy'T'HH:mm:ssXXX")
-    @Schema(type = "string", example = "2025-12-14T17:37:06.396Z", description = "Creation timestamp")
+    @Schema(type = "string", example = "15-12-2025T01:46:44+08:00", description = "Creation timestamp")
     private OffsetDateTime createdAt;
-    @Schema(type = "string", example = "2025-12-15T18:00:00.000Z", description = "Last update timestamp")
+    @Schema(type = "string", example = "15-12-2025T01:46:44+08:00", description = "Last update timestamp")
     @JsonFormat(pattern = "dd-MM-yyyy'T'HH:mm:ssXXX")
     private OffsetDateTime updatedAt;
 }
