@@ -1,3 +1,59 @@
+server:
+  port: 8080
 spring:
   application:
     name: Payment-Producer-Service
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    url: jdbc:postgresql://localhost:5432/postgres
+    username: admin
+    password: password
+    hikari:
+      idle-timeout: 10000
+      maximum-pool-size: 10
+      max-lifetime: 1000
+      connection-timeout: 20000
+      auto-commit: true
+  jpa:
+    generate-ddl: true
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        ddl-auto: update
+  sql:
+    init:
+      mode: always
+  kafka:
+    producer:
+      bootstrap-servers: localhost:9092,localhost:9094,localhost:9096
+      key-serializer: org.apache.kafka.common.serialization.IntegerSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      transaction-id-prefix: transfer-service-${random.value}-
+      acks: all
+      properties:
+        enable:
+          idempotence: true
+        delivery:
+          timeout:
+            ms: 120000
+        linger:
+          ms: 0
+        max:
+          in:
+            flight:
+              requests:
+                per:
+                  connection: 5
+        request:
+          timeout:
+            ms: 30000
+  logging:
+    level:
+      org.springframework.kafka.transaction.KafkaTransactionManager: DEBUG
+      org.springframework.transaction: DEBUG
+      org.springframework.orm.jpa.JpaTransactionManager: DEBUG
+      org.apache.kafka.clients.producer.internals.TransactionManager: DEBUG
+
+deposit-money-topic: deposit-money-topic
+withdraw-money-topic: withdraw-money-topic
