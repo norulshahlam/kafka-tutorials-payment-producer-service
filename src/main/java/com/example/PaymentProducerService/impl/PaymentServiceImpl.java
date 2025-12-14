@@ -12,6 +12,9 @@ import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+import java.time.OffsetDateTime;
+
 @Slf4j
 @Service
 public class PaymentServiceImpl implements PaymentService {
@@ -33,9 +36,24 @@ public class PaymentServiceImpl implements PaymentService {
 
         PaymentTransactionEntity payment = modelMapper.map(request, PaymentTransactionEntity.class);
         PaymentTransactionEntity saved = paymentRepository.save(payment);
+        log.info("Payment transaction saved with id: [{}]", saved.getId());
         PaymentEvent paymentEvent = modelMapper.map(saved, PaymentEvent.class);
         kafkaTemplate.send(paymentRequestTopic, saved.getId(), paymentEvent);
         log.info("Payment event sent to topic: [{}] with payment value: [{}]", paymentRequestTopic, paymentEvent);
         return modelMapper.map(saved, PaymentRequest.class);
+    }
+
+    public void sendSampleEvent() {
+        int eventId = (int) (Math.random() * 1000);
+        PaymentEvent paymentEvent = PaymentEvent.builder()
+                .id(eventId)
+                .accountNumber("_ACCOUNT-" + eventId)
+                .amount(new BigDecimal("1234.56"))
+                .status("SAMPLE_STATUS")
+                .createdAt(OffsetDateTime.now())
+                .updatedAt(OffsetDateTime.now())
+                .build();
+        kafkaTemplate.send(paymentRequestTopic, paymentEvent.getId(), paymentEvent);
+        log.info("Sample payment event sent to topic: [{}] with payment value: [{}]", paymentRequestTopic, paymentEvent);
     }
 }
