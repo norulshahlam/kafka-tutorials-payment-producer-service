@@ -49,6 +49,19 @@ public class PaymentServiceImpl implements PaymentService {
         return modelMapper.map(saved, PaymentRequest.class);
     }
 
+    private void callRemoteServce() throws Exception {
+        String requestUrl = "http://localhost:8082/status-check/200";
+        ResponseEntity<String> response = restTemplate.exchange(requestUrl, HttpMethod.GET, null, String.class);
+
+        if (response.getStatusCode().value() == HttpStatus.SERVICE_UNAVAILABLE.value()) {
+            throw new Exception("Destination Microservice not availble");
+        }
+
+        if (response.getStatusCode().value() == HttpStatus.OK.value()) {
+            log.info("Received response from mock service: [{}]", response.getBody());
+        }
+    }
+
     public void sendSampleEvent() {
         int eventId = (int) (Math.random() * 1000);
         PaymentEvent paymentEvent = PaymentEvent.builder()
@@ -63,17 +76,4 @@ public class PaymentServiceImpl implements PaymentService {
         log.info("Sample payment event sent to topic: [{}] with payment value: [{}]", paymentRequestTopic, paymentEvent);
     }
 
-    private ResponseEntity<String> callRemoteServce() throws Exception {
-        String requestUrl = "http://localhost:8082/status-check/200";
-        ResponseEntity<String> response = restTemplate.exchange(requestUrl, HttpMethod.GET, null, String.class);
-
-        if (response.getStatusCode().value() == HttpStatus.SERVICE_UNAVAILABLE.value()) {
-            throw new Exception("Destination Microservice not availble");
-        }
-
-        if (response.getStatusCode().value() == HttpStatus.OK.value()) {
-            log.info("Received response from mock service: " + response.getBody());
-        }
-        return response;
-    }
 }
