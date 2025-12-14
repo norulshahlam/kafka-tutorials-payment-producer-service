@@ -8,9 +8,13 @@ import com.example.PaymentProducerService.service.PaymentService;
 import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.client.RestTemplate;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
@@ -23,11 +27,13 @@ public class PaymentServiceImpl implements PaymentService {
     private final ModelMapper modelMapper;
     private final PaymentRepository paymentRepository;
     private final KafkaTemplate<Integer, Object> kafkaTemplate;
+    private final RestTemplate restTemplate;
 
-    public PaymentServiceImpl(ModelMapper modelMapper, PaymentRepository paymentRepository, KafkaTemplate<Integer, Object> kafkaTemplate) {
+    public PaymentServiceImpl(ModelMapper modelMapper, PaymentRepository paymentRepository, KafkaTemplate<Integer, Object> kafkaTemplate, RestTemplate restTemplate) {
         this.modelMapper = modelMapper;
         this.paymentRepository = paymentRepository;
         this.kafkaTemplate = kafkaTemplate;
+        this.restTemplate = restTemplate;
     }
 
     @Transactional("transactionManager")
@@ -55,5 +61,19 @@ public class PaymentServiceImpl implements PaymentService {
                 .build();
         kafkaTemplate.send(paymentRequestTopic, paymentEvent.getId(), paymentEvent);
         log.info("Sample payment event sent to topic: [{}] with payment value: [{}]", paymentRequestTopic, paymentEvent);
+    }
+
+    private ResponseEntity<String> callRemoteServce() throws Exception {
+        String requestUrl = "http://localhost:8082/status-check/200";
+        ResponseEntity<String> response = restTemplate.exchange(requestUrl, HttpMethod.GET, null, String.class);
+
+        if (response.getStatusCode().value() == HttpStatus.SERVICE_UNAVAILABLE.value()) {
+            throw new Exception("Destination Microservice not availble");
+        }
+
+        if (response.getStatusCode().value() == HttpStatus.OK.value()) {
+            log.info("Received response from mock service: " + response.getBody());
+        }
+        return response;
     }
 }
