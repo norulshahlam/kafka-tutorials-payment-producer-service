@@ -42,18 +42,12 @@ public class PaymentServiceImpl implements PaymentService {
 
         PaymentTransactionEntity payment = modelMapper.map(request, PaymentTransactionEntity.class);
 
-        paymentRepository.findById(payment.getId()).ifPresent(
-                i -> {
-                    payment.setCreatedAt(i.getCreatedAt());
-                    payment.setUpdatedAt(i.getUpdatedAt());
-                });
         PaymentTransactionEntity saved = paymentRepository.save(payment);
         log.info("Payment transaction saved with id: [{}]", saved.getId());
         PaymentEvent paymentEvent = modelMapper.map(saved, PaymentEvent.class);
         kafkaTemplate.send(paymentRequestTopic, saved.getId(), paymentEvent);
         log.info("Payment event sent to topic: [{}] with payment value: [{}]", paymentRequestTopic, paymentEvent);
-        PaymentRequest paymentRequest = modelMapper.map(saved, PaymentRequest.class);
-        return paymentRequest;
+        return modelMapper.map(saved, PaymentRequest.class);
     }
 
     private void callRemoteServce() throws Exception {
