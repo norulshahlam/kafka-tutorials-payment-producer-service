@@ -21,10 +21,8 @@ public class PaymentController {
     }
 
     @PostMapping
-    public ResponseEntity<String> createPayment(@RequestBody @Valid PaymentRequest request) {
-
+    public ResponseEntity<Void> createPayment(@RequestBody @Valid PaymentRequest request) {
         paymentService.processPayment(request);
-
-        return ResponseEntity.ok("Payment processed");
+        return ResponseEntity.ok().build();
     }
 }
