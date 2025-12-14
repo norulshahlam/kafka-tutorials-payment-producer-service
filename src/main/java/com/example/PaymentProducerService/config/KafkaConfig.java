@@ -93,11 +93,19 @@ public class KafkaConfig {
 
     @Bean
     NewTopic createWithdrawTopic() {
-        return TopicBuilder.name(paymentRequestTopic).partitions(3).replicas(3).build();
+        return TopicBuilder
+                .name(paymentRequestTopic)
+                .partitions(3)
+                .replicas(3)
+                .build();
     }
 
     @Bean
     NewTopic createDepositTopic() {
-        return TopicBuilder.name(paymentValidateTopic).partitions(3).replicas(3).build();
+        return TopicBuilder
+                .name(paymentValidateTopic)
+                .partitions(3)
+                .replicas(3)
+                .build();
     }
 }

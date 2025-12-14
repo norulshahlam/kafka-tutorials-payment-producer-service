@@ -1,0 +1,35 @@
+<configuration>
+
+    <!-- Using variables from property file  -->
+    <springProperty name="appName" source="spring.application.name"  defaultValue="default-name"/>
+    <springProperty name="profile" source="spring.profiles.active"  defaultValue="default-profile"/>
+    <!--  where logs is saved  -->
+    <property name="LOGS" value="/app/logs"/>
+    <!--  your console output  -->
+    <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%cyan(%d{dd-MMM-yyyy E HH:mm:ss.SSS}) %green([${appName}]) %blue([${profile}]) %yellow([%t]) %highlight(%-5level) %magenta(%logger{10}) - %msg%n
+            </pattern>
+        </encoder>
+    </appender>
+
+    <!--  your saved logs  -->
+    <appender name="APPENDER" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOGS}/logger.log</file>
+        <encoder>
+            <pattern>>%cyan(%d{dd-MMM-yyyy E HH:mm:ss.SSS}) %green([${appName}]) %blue([${profile}]) %yellow([%t]) %highlight(%-5level) %magenta(%logger{10}) - %msg%n
+            </pattern>
+        </encoder>
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <fileNamePattern>${LOGS}/${appName}/${profile}/logger-%d{yyyy-MM-dd}.%i.log</fileNamePattern>
+            <maxFileSize>20MB</maxFileSize>
+            <maxHistory>10</maxHistory>
+            <totalSizeCap>20GB</totalSizeCap>
+        </rollingPolicy>
+    </appender>
+
+    <root level="info">
+        <appender-ref ref="STDOUT"/>
+        <appender-ref ref="APPENDER"/>
+    </root>
+</configuration>
