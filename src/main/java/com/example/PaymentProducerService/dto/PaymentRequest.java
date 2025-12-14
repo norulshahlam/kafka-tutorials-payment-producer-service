@@ -28,8 +28,6 @@ public class PaymentRequest {
     @NotBlank
     @Schema(type = "string", example = "PENDING", description = "Payment status")
     private String status;
-    @NotNull
     private LocalDateTime createdAt;
-    @NotNull
     private LocalDateTime updatedAt;
 }
