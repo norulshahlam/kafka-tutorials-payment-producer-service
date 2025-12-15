@@ -42,46 +42,49 @@ public class PaymentServiceImpl implements PaymentService {
     public PaymentRequest processPayment(PaymentRequest request) {
 
         if (ObjectUtils.isNotEmpty(request.getId())) {
-            paymentRepository.findById(request.getId()).ifPresent(existingPayment -> {
+            paymentRepository.findById(request.getId()).ifPresentOrElse(existingPayment -> {
                 request.setCreatedAt(existingPayment.getCreatedAt());
                 request.setUpdatedAt(OffsetDateTime.now());
+            }, () -> {
+                /* Allow Jpa to auto generate ID */
+                request.setId(null);
             });
         }
 
         PaymentTransactionEntity payment = modelMapper.map(request, PaymentTransactionEntity.class);
-            PaymentTransactionEntity saved = paymentRepository.save(payment);
-            log.info("Payment transaction saved with id: [{}]", saved.getId());
-            PaymentEvent paymentEvent = modelMapper.map(saved, PaymentEvent.class);
-            kafkaTemplate.send(paymentRequestTopic, saved.getId(), paymentEvent);
-            log.info("Payment event sent to topic: [{}] with payment value: [{}]", paymentRequestTopic, paymentEvent);
-            return modelMapper.map(saved, PaymentRequest.class);
-        }
-
-        private void callRemoteServce () throws Exception {
-            String requestUrl = "http://localhost:8082/status-check/200";
-            ResponseEntity<String> response = restTemplate.exchange(requestUrl, HttpMethod.GET, null, String.class);
-
-            if (response.getStatusCode().value() == HttpStatus.SERVICE_UNAVAILABLE.value()) {
-                throw new Exception("Destination Microservice not availble");
-            }
-
-            if (response.getStatusCode().value() == HttpStatus.OK.value()) {
-                log.info("Received response from mock service: [{}]", response.getBody());
-            }
-        }
-
-        public void sendSampleEvent () {
-            int eventId = (int) (Math.random() * 1000);
-            PaymentEvent paymentEvent = PaymentEvent.builder()
-                    .id(eventId)
-                    .accountNumber("_ACCOUNT-" + eventId)
-                    .amount(new BigDecimal("1234.56"))
-                    .status("SAMPLE_STATUS")
-                    .createdAt(OffsetDateTime.now().toString())
-                    .updatedAt(OffsetDateTime.now().toString())
-                    .build();
-            kafkaTemplate.send(paymentRequestTopic, paymentEvent.getId(), paymentEvent);
-            log.info("Sample payment event sent to topic: [{}] with payment value: [{}]", paymentRequestTopic, paymentEvent);
-        }
-
+        PaymentTransactionEntity saved = paymentRepository.save(payment);
+        log.info("Payment transaction saved with id: [{}]", saved.getId());
+        PaymentEvent paymentEvent = modelMapper.map(saved, PaymentEvent.class);
+        kafkaTemplate.send(paymentRequestTopic, saved.getId(), paymentEvent);
+        log.info("Payment event sent to topic: [{}] with payment value: [{}]", paymentRequestTopic, paymentEvent);
+        return modelMapper.map(saved, PaymentRequest.class);
     }
+
+    private void callRemoteServce() throws Exception {
+        String requestUrl = "http://localhost:8082/status-check/200";
+        ResponseEntity<String> response = restTemplate.exchange(requestUrl, HttpMethod.GET, null, String.class);
+
+        if (response.getStatusCode().value() == HttpStatus.SERVICE_UNAVAILABLE.value()) {
+            throw new Exception("Destination Microservice not availble");
+        }
+
+        if (response.getStatusCode().value() == HttpStatus.OK.value()) {
+            log.info("Received response from mock service: [{}]", response.getBody());
+        }
+    }
+
+    public void sendSampleEvent() {
+        int eventId = (int) (Math.random() * 1000);
+        PaymentEvent paymentEvent = PaymentEvent.builder()
+                .id(eventId)
+                .accountNumber("_ACCOUNT-" + eventId)
+                .amount(new BigDecimal("1234.56"))
+                .status("SAMPLE_STATUS")
+                .createdAt(OffsetDateTime.now().toString())
+                .updatedAt(OffsetDateTime.now().toString())
+                .build();
+        kafkaTemplate.send(paymentRequestTopic, paymentEvent.getId(), paymentEvent);
+        log.info("Sample payment event sent to topic: [{}] with payment value: [{}]", paymentRequestTopic, paymentEvent);
+    }
+
+}
