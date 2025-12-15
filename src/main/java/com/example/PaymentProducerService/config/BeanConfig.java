@@ -2,7 +2,7 @@ package com.example.PaymentProducerService.config;
 
 import com.example.PaymentProducerService.dto.PaymentRequest;
 import com.example.PaymentProducerService.entity.PaymentTransactionEntity;
-import com.example.PaymentProducerService.events.PaymentEvent;
+import com.example.PaymentProducerService.events.PaymentRequestEvent;
 import org.modelmapper.Converter;
 import org.modelmapper.ModelMapper;
 import org.springframework.context.annotation.Bean;
@@ -32,14 +32,14 @@ public class BeanConfig {
                         .format(DateTimeFormatter.ISO_OFFSET_DATE_TIME);
 
 // Entity -> Event
-        mapper.typeMap(PaymentTransactionEntity.class, PaymentEvent.class)
+        mapper.typeMap(PaymentTransactionEntity.class, PaymentRequestEvent.class)
                 .addMappings(m -> {
                     m.using(offsetDateTimeToString)
                             .map(PaymentTransactionEntity::getCreatedAt,
-                                    PaymentEvent::setCreatedAt);
+                                    PaymentRequestEvent::setCreatedAt);
                     m.using(offsetDateTimeToString)
                             .map(PaymentTransactionEntity::getUpdatedAt,
-                                    PaymentEvent::setUpdatedAt);
+                                    PaymentRequestEvent::setUpdatedAt);
                 });
         return mapper;
     }

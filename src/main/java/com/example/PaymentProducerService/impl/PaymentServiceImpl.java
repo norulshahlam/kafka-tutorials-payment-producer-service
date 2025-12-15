@@ -2,7 +2,8 @@ package com.example.PaymentProducerService.impl;
 
 import com.example.PaymentProducerService.dto.PaymentRequest;
 import com.example.PaymentProducerService.entity.PaymentTransactionEntity;
-import com.example.PaymentProducerService.events.PaymentEvent;
+import com.example.PaymentProducerService.events.PaymentRequestEvent;
+import com.example.PaymentProducerService.events.PaymentValidatedEvent;
 import com.example.PaymentProducerService.repository.PaymentRepository;
 import com.example.PaymentProducerService.service.PaymentService;
 import lombok.extern.slf4j.Slf4j;
@@ -25,6 +26,8 @@ import java.time.OffsetDateTime;
 public class PaymentServiceImpl implements PaymentService {
     @Value("${spring.kafka.topic.payment-request}")
     private String paymentRequestTopic;
+    @Value("${spring.kafka.topic.payment-validate}")
+    private String paymentValidateTopic;
     private final ModelMapper modelMapper;
     private final PaymentRepository paymentRepository;
     private final KafkaTemplate<Integer, Object> kafkaTemplate;
@@ -51,12 +54,29 @@ public class PaymentServiceImpl implements PaymentService {
             });
         }
 
+        /* Save to DB */
         PaymentTransactionEntity payment = modelMapper.map(request, PaymentTransactionEntity.class);
         PaymentTransactionEntity saved = paymentRepository.save(payment);
         log.info("Payment transaction saved with id: [{}]", saved.getId());
-        PaymentEvent paymentEvent = modelMapper.map(saved, PaymentEvent.class);
-        kafkaTemplate.send(paymentRequestTopic, saved.getId(), paymentEvent);
-        log.info("Payment event sent to topic: [{}] with payment value: [{}]", paymentRequestTopic, paymentEvent);
+
+        /* request topic */
+        PaymentRequestEvent paymentRequestEvent = modelMapper.map(saved, PaymentRequestEvent.class);
+        paymentRequestEvent.setStatus("RECEIVED");
+        kafkaTemplate.send(paymentRequestTopic, saved.getId(), paymentRequestEvent);
+        log.info("Payment event sent to topic: [{}] with payment value: [{}]", paymentRequestTopic, paymentRequestEvent);
+
+        /* REST call */
+        try {
+            callRemoteServce();
+        } catch (Exception e) {
+            log.error("Error occurred during remote service call: [{}]", e.getMessage());
+            throw new RuntimeException("Payment processing failed due to remote service error.");
+        }
+        /* validate topic */
+        PaymentValidatedEvent paymentValidatedEvent = modelMapper.map(saved, PaymentValidatedEvent.class);
+        paymentValidatedEvent.setStatus("COMPLETED");
+        kafkaTemplate.send(paymentValidateTopic, saved.getId(), paymentValidatedEvent);
+        log.info( "Payment validated event sent to topic: [{}] with payment value: [{}]", paymentValidateTopic, paymentValidatedEvent);
         return modelMapper.map(saved, PaymentRequest.class);
     }
 
@@ -75,7 +95,7 @@ public class PaymentServiceImpl implements PaymentService {
 
     public void sendSampleEvent() {
         int eventId = (int) (Math.random() * 1000);
-        PaymentEvent paymentEvent = PaymentEvent.builder()
+        PaymentRequestEvent paymentRequestEvent = PaymentRequestEvent.builder()
                 .id(eventId)
                 .accountNumber("_ACCOUNT-" + eventId)
                 .amount(new BigDecimal("1234.56"))
@@ -83,8 +103,8 @@ public class PaymentServiceImpl implements PaymentService {
                 .createdAt(OffsetDateTime.now().toString())
                 .updatedAt(OffsetDateTime.now().toString())
                 .build();
-        kafkaTemplate.send(paymentRequestTopic, paymentEvent.getId(), paymentEvent);
-        log.info("Sample payment event sent to topic: [{}] with payment value: [{}]", paymentRequestTopic, paymentEvent);
+        kafkaTemplate.send(paymentRequestTopic, paymentRequestEvent.getId(), paymentRequestEvent);
+        log.info("Sample payment event sent to topic: [{}] with payment value: [{}]", paymentRequestTopic, paymentRequestEvent);
     }
 
 }
