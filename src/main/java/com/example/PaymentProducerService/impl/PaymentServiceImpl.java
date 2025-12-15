@@ -77,8 +77,8 @@ public class PaymentServiceImpl implements PaymentService {
                     .accountNumber("_ACCOUNT-" + eventId)
                     .amount(new BigDecimal("1234.56"))
                     .status("SAMPLE_STATUS")
-                    .createdAt(OffsetDateTime.now())
-                    .updatedAt(OffsetDateTime.now())
+                    .createdAt(OffsetDateTime.now().toString())
+                    .updatedAt(OffsetDateTime.now().toString())
                     .build();
             kafkaTemplate.send(paymentRequestTopic, paymentEvent.getId(), paymentEvent);
             log.info("Sample payment event sent to topic: [{}] with payment value: [{}]", paymentRequestTopic, paymentEvent);
