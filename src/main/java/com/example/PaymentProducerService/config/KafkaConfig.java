@@ -69,7 +69,7 @@ public class KafkaConfig {
         props.put(ProducerConfig.ENABLE_IDEMPOTENCE_CONFIG, idempotence);
         props.put(ProducerConfig.MAX_IN_FLIGHT_REQUESTS_PER_CONNECTION, inFlightRequests);
         props.put(ProducerConfig.TRANSACTIONAL_ID_CONFIG, transactionalIdPrefix);
-        props.put(JsonSerializer.ADD_TYPE_INFO_HEADERS, false);
+//        props.put(JsonSerializer.ADD_TYPE_INFO_HEADERS, false);
 
         return props;
     }

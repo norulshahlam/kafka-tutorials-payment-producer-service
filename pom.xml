@@ -77,7 +77,14 @@
             <artifactId>modelmapper</artifactId>
             <version>3.2.0</version>
         </dependency>
-	</dependencies>
+        <dependency>
+            <groupId>com.example.RiskScoringService</groupId>
+            <artifactId>risk-scoring-service</artifactId>
+            <version>0.0.1-SNAPSHOT</version>
+        </dependency>
+    </dependencies>
+
+
 
 	<build>
 		<plugins>
