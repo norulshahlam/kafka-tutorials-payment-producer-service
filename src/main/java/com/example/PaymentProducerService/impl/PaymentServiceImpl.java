@@ -3,7 +3,7 @@ package com.example.PaymentProducerService.impl;
 import com.example.PaymentProducerService.dto.PaymentRequest;
 import com.example.PaymentProducerService.entity.PaymentTransactionEntity;
 import com.example.PaymentProducerService.events.PaymentRequestEvent;
-import com.example.PaymentProducerService.events.PaymentValidatedEvent;
+import com.example.PaymentProducerService.events.PaymentConfirmedEvent;
 import com.example.PaymentProducerService.repository.PaymentRepository;
 import com.example.PaymentProducerService.service.PaymentService;
 import lombok.extern.slf4j.Slf4j;
@@ -75,10 +75,10 @@ public class PaymentServiceImpl implements PaymentService {
         }
 
         /* validate topic */
-        PaymentValidatedEvent paymentValidatedEvent = modelMapper.map(saved, PaymentValidatedEvent.class);
-        paymentValidatedEvent.setStatus("COMPLETED");
-        kafkaTemplate.send(paymentValidateTopic, saved.getId(), paymentValidatedEvent);
-        log.info( "Payment validated event sent to topic: [{}] with payment value: [{}]", paymentValidateTopic, paymentValidatedEvent);
+        PaymentConfirmedEvent paymentConfirmedEvent = modelMapper.map(saved, PaymentConfirmedEvent.class);
+        paymentConfirmedEvent.setStatus("COMPLETED");
+        kafkaTemplate.send(paymentValidateTopic, saved.getId(), paymentConfirmedEvent);
+        log.info( "Payment validated event sent to topic: [{}] with payment value: [{}]", paymentValidateTopic, paymentConfirmedEvent);
         return modelMapper.map(saved, PaymentRequest.class);
     }
 

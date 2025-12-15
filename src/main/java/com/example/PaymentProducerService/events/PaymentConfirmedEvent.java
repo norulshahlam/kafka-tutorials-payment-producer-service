@@ -11,7 +11,7 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class PaymentValidatedEvent {
+public class PaymentConfirmedEvent {
     private Integer id;
     private String accountNumber;
     private BigDecimal amount;

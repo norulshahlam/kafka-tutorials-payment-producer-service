@@ -24,7 +24,8 @@ public class BeanConfig {
                     m.skip(PaymentTransactionEntity::setCreatedAt);
                     m.skip(PaymentTransactionEntity::setUpdatedAt);
                 });
-// OffsetDateTime -> String converter
+
+        // OffsetDateTime -> String converter
         Converter<OffsetDateTime, String> offsetDateTimeToString =
                 ctx -> ctx.getSource() == null
                         ? null
