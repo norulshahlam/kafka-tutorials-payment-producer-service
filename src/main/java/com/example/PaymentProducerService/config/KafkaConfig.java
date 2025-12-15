@@ -22,8 +22,8 @@ public class KafkaConfig {
     @Value("${spring.kafka.topic.payment-request}")
     private String paymentRequestTopic;
 
-    @Value("${spring.kafka.topic.payment-validate}")
-    private String paymentValidateTopic;
+    @Value("${spring.kafka.topic.payment-confirmed}")
+    private String paymentConfirmedTopic;
 
     @Value("${spring.kafka.producer.bootstrap-servers}")
     private String bootstrapServers;
@@ -106,7 +106,7 @@ public class KafkaConfig {
     @Bean
     NewTopic createDepositTopic() {
         return TopicBuilder
-                .name(paymentValidateTopic)
+                .name(paymentConfirmedTopic)
                 .partitions(3)
                 .replicas(3)
                 .configs(Map.of("min.insync.replicas","2",

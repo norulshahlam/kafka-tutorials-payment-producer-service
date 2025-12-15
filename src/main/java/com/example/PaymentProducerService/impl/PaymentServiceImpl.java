@@ -27,7 +27,7 @@ import java.time.OffsetDateTime;
 public class PaymentServiceImpl implements PaymentService {
     @Value("${spring.kafka.topic.payment-request}")
     private String paymentRequestTopic;
-    @Value("${spring.kafka.topic.payment-validate}")
+    @Value("${spring.kafka.topic.payment-confirmed}")
     private String paymentValidateTopic;
     private final ModelMapper modelMapper;
     private final PaymentRepository paymentRepository;
