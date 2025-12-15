@@ -66,7 +66,7 @@ public class PaymentServiceImpl implements PaymentService {
         kafkaTemplate.send(paymentRequestTopic, saved.getId(), paymentRequestEvent);
         log.info("Payment event sent to topic: [{}] with payment value: [{}]", paymentRequestTopic, paymentRequestEvent);
 
-        /* REST call */
+        /* REST call to risk-scoring service. Stop this service to trigger error */
         try {
             callRemoteServce();
         } catch (Exception e) {
