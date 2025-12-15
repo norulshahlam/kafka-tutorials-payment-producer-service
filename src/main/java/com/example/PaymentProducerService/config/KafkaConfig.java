@@ -97,6 +97,9 @@ public class KafkaConfig {
                 .name(paymentRequestTopic)
                 .partitions(3)
                 .replicas(3)
+                .configs(Map.of("min.insync.replicas","2",
+                        "retention.ms","604800000",
+                        "segment.bytes","10485760"))
                 .build();
     }
 
@@ -106,6 +109,9 @@ public class KafkaConfig {
                 .name(paymentValidateTopic)
                 .partitions(3)
                 .replicas(3)
+                .configs(Map.of("min.insync.replicas","2",
+                        "retention.ms","604800000",
+                        "segment.bytes","10485760"))
                 .build();
     }
 }

@@ -31,7 +31,7 @@ public class BeanConfig {
                         : ctx.getSource()
                         .format(DateTimeFormatter.ISO_OFFSET_DATE_TIME);
 
-// Entity -> Event
+        // Entity -> Event
         mapper.typeMap(PaymentTransactionEntity.class, PaymentRequestEvent.class)
                 .addMappings(m -> {
                     m.using(offsetDateTimeToString)
