@@ -2,6 +2,7 @@ package com.example.PaymentProducerService.impl;
 
 import com.example.PaymentProducerService.dto.PaymentRequest;
 import com.example.PaymentProducerService.entity.PaymentTransactionEntity;
+import com.example.PaymentProducerService.error.PaymentServiceException;
 import com.example.PaymentProducerService.events.PaymentRequestEvent;
 import com.example.PaymentProducerService.events.PaymentConfirmedEvent;
 import com.example.PaymentProducerService.repository.PaymentRepository;
@@ -71,7 +72,7 @@ public class PaymentServiceImpl implements PaymentService {
             callRemoteServce();
         } catch (Exception e) {
             log.error("Error occurred during remote service call: [{}]", e.getMessage());
-            throw new RuntimeException("Payment processing failed due to remote service error.");
+            throw new PaymentServiceException("Payment processing failed due to remote service error.");
         }
 
         /* validate topic */
