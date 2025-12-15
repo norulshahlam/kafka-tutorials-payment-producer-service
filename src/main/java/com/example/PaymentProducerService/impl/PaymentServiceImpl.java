@@ -44,6 +44,7 @@ public class PaymentServiceImpl implements PaymentService {
     @Override
     public PaymentRequest processPayment(PaymentRequest request) {
 
+        /* Check new or existing payment */
         if (ObjectUtils.isNotEmpty(request.getId())) {
             paymentRepository.findById(request.getId()).ifPresentOrElse(existingPayment -> {
                 request.setCreatedAt(existingPayment.getCreatedAt());
@@ -66,12 +67,13 @@ public class PaymentServiceImpl implements PaymentService {
         log.info("Payment event sent to topic: [{}] with payment value: [{}]", paymentRequestTopic, paymentRequestEvent);
 
         /* REST call */
-//        try {
-//            callRemoteServce();
-//        } catch (Exception e) {
-//            log.error("Error occurred during remote service call: [{}]", e.getMessage());
-//            throw new RuntimeException("Payment processing failed due to remote service error.");
-//        }
+        try {
+            callRemoteServce();
+        } catch (Exception e) {
+            log.error("Error occurred during remote service call: [{}]", e.getMessage());
+            throw new RuntimeException("Payment processing failed due to remote service error.");
+        }
+
         /* validate topic */
         PaymentValidatedEvent paymentValidatedEvent = modelMapper.map(saved, PaymentValidatedEvent.class);
         paymentValidatedEvent.setStatus("COMPLETED");
