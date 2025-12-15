@@ -2,7 +2,7 @@ package com.example.PaymentProducerService.config;
 
 import com.example.PaymentProducerService.dto.PaymentRequest;
 import com.example.PaymentProducerService.entity.PaymentTransactionEntity;
-import events.PaymentRequestEvent;
+import com.example.RiskScoringService.events.PaymentRequestEvent;
 import org.modelmapper.Converter;
 import org.modelmapper.ModelMapper;
 import org.springframework.context.annotation.Bean;
