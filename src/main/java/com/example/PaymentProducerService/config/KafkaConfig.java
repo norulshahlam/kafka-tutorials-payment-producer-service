@@ -88,6 +88,7 @@ public class KafkaConfig {
         return new KafkaTransactionManager<>(producerFactory);
     }
 
+    /* JPA transactionManager */
     @Bean("transactionManager")
     JpaTransactionManager jpaTransactionManager(EntityManagerFactory entityManagerFactory) {
         return new JpaTransactionManager(entityManagerFactory);

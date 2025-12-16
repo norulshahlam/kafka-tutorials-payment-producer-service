@@ -9,18 +9,21 @@ import com.example.RiskScoringService.events.PaymentConfirmedEvent;
 import com.example.RiskScoringService.events.PaymentRequestEvent;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ObjectUtils;
+import org.apache.kafka.clients.producer.RecordMetadata;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.kafka.support.SendResult;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestTemplate;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
+import java.util.concurrent.CompletableFuture;
 
 @Slf4j
 @Service
@@ -64,8 +67,16 @@ public class PaymentServiceImpl implements PaymentService {
         /* request topic */
         PaymentRequestEvent paymentRequestEvent = modelMapper.map(saved, PaymentRequestEvent.class);
         paymentRequestEvent.setStatus("RECEIVED");
-        kafkaTemplate.send(paymentRequestTopic, saved.getId(), paymentRequestEvent);
-        log.info("Payment sent to topic: [{}] with payment value: [{}]", paymentRequestTopic, paymentRequestEvent);
+        CompletableFuture<SendResult<Integer, Object>> send = kafkaTemplate.send(paymentRequestTopic, saved.getId(), paymentRequestEvent);
+        send.whenComplete((result, ex) -> {
+                    if (ex != null) {
+                        log.error("Failed to send payment request event to topic: [{}] with payment value: [{}], error: [{}]", paymentRequestTopic, paymentRequestEvent, ex.getMessage());
+                    } else {
+                        RecordMetadata metadata = result.getRecordMetadata();
+                        log.info("Successfully sent payment request event to topic: [{}] on partition: [{}] offset: [{}] with payment value: [{}], ", paymentRequestTopic, metadata.partition(), metadata.offset(), paymentRequestEvent);
+                    }
+                }
+        );
 
         /* REST call to risk-scoring service. Stop this service to trigger error */
         try {
@@ -78,8 +89,18 @@ public class PaymentServiceImpl implements PaymentService {
         /* validate topic */
         PaymentConfirmedEvent paymentConfirmedEvent = modelMapper.map(saved, PaymentConfirmedEvent.class);
         paymentConfirmedEvent.setStatus("COMPLETED");
-        kafkaTemplate.send(paymentValidateTopic, saved.getId(), paymentConfirmedEvent);
-        log.info("Payment sent to topic: [{}] with payment value: [{}]", paymentValidateTopic, paymentConfirmedEvent);
+        CompletableFuture<SendResult<Integer, Object>> send1 = kafkaTemplate.send(paymentValidateTopic, saved.getId(), paymentConfirmedEvent);
+
+        send1.whenComplete((result, ex) -> {
+                    if (ex != null) {
+                        log.error("Failed to send payment confirmed event to topic: [{}] with payment value: [{}], error: [{}]", paymentValidateTopic, paymentConfirmedEvent, ex.getMessage());
+                    } else {
+                        RecordMetadata metadata = result.getRecordMetadata();
+                        log.info("Successfully sent payment confirmed event to topic: [{}] on partition: [{}] offset: [{}] with payment value: [{}], ", paymentValidateTopic, metadata.partition(), metadata.offset(), paymentConfirmedEvent);
+                    }
+                }
+        );
+
         return modelMapper.map(saved, PaymentRequest.class);
     }
 

@@ -23,7 +23,6 @@ public class PaymentController {
     @Operation(summary = "Create a new payment transaction. Status will be set to PENDING as default.")
     @PostMapping
     public ResponseEntity<PaymentRequest> createPayment(@RequestBody @Valid PaymentRequest request) {
-        paymentService.processPayment(request);
         return ResponseEntity.ok(paymentService.processPayment(request));
     }
 }
