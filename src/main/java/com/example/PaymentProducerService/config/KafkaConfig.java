@@ -95,7 +95,7 @@ public class KafkaConfig {
     }
 
     @Bean
-    NewTopic createWithdrawTopic() {
+    NewTopic createPaymentRequestTopic() {
         return TopicBuilder
                 .name(paymentRequestTopic)
                 .partitions(3)
@@ -107,7 +107,7 @@ public class KafkaConfig {
     }
 
     @Bean
-    NewTopic createDepositTopic() {
+    NewTopic createPaymentConfirmedTopic() {
         return TopicBuilder
                 .name(paymentConfirmedTopic)
                 .partitions(3)

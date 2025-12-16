@@ -2,9 +2,10 @@ package com.example.PaymentProducerService.impl;
 
 import com.example.PaymentProducerService.dto.PaymentRequest;
 import com.example.PaymentProducerService.entity.PaymentTransactionEntity;
-import com.example.PaymentProducerService.error.PaymentServiceException;
 import com.example.PaymentProducerService.repository.PaymentRepository;
 import com.example.PaymentProducerService.service.PaymentService;
+import com.example.RiskScoringService.error.NotRetryableException;
+import com.example.RiskScoringService.error.RetryableException;
 import com.example.RiskScoringService.events.PaymentConfirmedEvent;
 import com.example.RiskScoringService.events.PaymentRequestEvent;
 import lombok.extern.slf4j.Slf4j;
@@ -19,6 +20,7 @@ import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.support.SendResult;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestTemplate;
 
 import java.math.BigDecimal;
@@ -80,10 +82,14 @@ public class PaymentServiceImpl implements PaymentService {
 
         /* REST call to risk-scoring service. Stop this service to trigger error */
         try {
-            callRemoteServce();
-        } catch (Exception e) {
-            log.error("Error occurred during remote service call: [{}]", e.getMessage());
-            throw new PaymentServiceException("Payment processing failed due to remote service error.");
+            callRemoteService();
+        } catch (ResourceAccessException ex) {
+            log.error(ex.getMessage());
+            /* This will enable Kafka to keep retrying */
+            throw new RetryableException(ex);
+        } catch (Exception ex) {
+            log.error(ex.getMessage());
+            throw new NotRetryableException(ex);
         }
 
         /* validate topic */
@@ -104,7 +110,7 @@ public class PaymentServiceImpl implements PaymentService {
         return modelMapper.map(saved, PaymentRequest.class);
     }
 
-    private void callRemoteServce() throws Exception {
+    private void callRemoteService() throws Exception {
         String requestUrl = "http://localhost:8082/status-check/200";
         ResponseEntity<String> response = restTemplate.exchange(requestUrl, HttpMethod.GET, null, String.class);
 
