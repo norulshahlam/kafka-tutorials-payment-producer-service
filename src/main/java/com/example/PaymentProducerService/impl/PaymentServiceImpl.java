@@ -65,7 +65,7 @@ public class PaymentServiceImpl implements PaymentService {
         PaymentRequestEvent paymentRequestEvent = modelMapper.map(saved, PaymentRequestEvent.class);
         paymentRequestEvent.setStatus("RECEIVED");
         kafkaTemplate.send(paymentRequestTopic, saved.getId(), paymentRequestEvent);
-        log.info("Payment event sent to topic: [{}] with payment value: [{}]", paymentRequestTopic, paymentRequestEvent);
+        log.info("Payment sent to topic: [{}] with payment value: [{}]", paymentRequestTopic, paymentRequestEvent);
 
         /* REST call to risk-scoring service. Stop this service to trigger error */
         try {
@@ -79,7 +79,7 @@ public class PaymentServiceImpl implements PaymentService {
         PaymentConfirmedEvent paymentConfirmedEvent = modelMapper.map(saved, PaymentConfirmedEvent.class);
         paymentConfirmedEvent.setStatus("COMPLETED");
         kafkaTemplate.send(paymentValidateTopic, saved.getId(), paymentConfirmedEvent);
-        log.info( "Payment validated event sent to topic: [{}] with payment value: [{}]", paymentValidateTopic, paymentConfirmedEvent);
+        log.info("Payment sent to topic: [{}] with payment value: [{}]", paymentValidateTopic, paymentConfirmedEvent);
         return modelMapper.map(saved, PaymentRequest.class);
     }
 
