@@ -154,9 +154,10 @@ public class PaymentServiceImpl implements PaymentService {
         kafkaTemplate.executeInTransaction(kt -> {
             for (int i = 0; i < 50; i++) {
 
-                int transactionId = ThreadLocalRandom.current().nextInt();
+                ThreadLocalRandom current = ThreadLocalRandom.current();
+                int transactionId = current.nextInt();
                 double amount = BigDecimal
-                        .valueOf(8000 + ThreadLocalRandom.current().nextDouble(3000))
+                        .valueOf(9000 + current.nextDouble(2000))
                         .setScale(2, RoundingMode.HALF_UP)
                         .doubleValue();
 
