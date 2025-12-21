@@ -8,8 +8,6 @@ import com.example.RiskScoringService.error.NotRetryableException;
 import com.example.RiskScoringService.error.RetryableException;
 import com.example.RiskScoringService.events.PaymentConfirmedEvent;
 import com.example.RiskScoringService.events.PaymentRequestEvent;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.example.RiskScoringService.events.Transaction;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -29,9 +27,8 @@ import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestTemplate;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.math.RoundingMode;
 import java.time.OffsetDateTime;
-import java.util.Random;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -157,11 +154,14 @@ public class PaymentServiceImpl implements PaymentService {
         kafkaTemplate.executeInTransaction(kt -> {
             for (int i = 0; i < 50; i++) {
 
-                Integer transactionId = ThreadLocalRandom.current().nextInt();
-                double amount = 8000 + ThreadLocalRandom.current().nextDouble(3000);
+                int transactionId = ThreadLocalRandom.current().nextInt();
+                double amount = BigDecimal
+                        .valueOf(8000 + ThreadLocalRandom.current().nextDouble(3000))
+                        .setScale(2, RoundingMode.HALF_UP)
+                        .doubleValue();
 
                 Transaction transaction = Transaction.builder()
-                        .transactionId(transactionId.toString())
+                        .transactionId(Integer.toString(transactionId))
                         .userId("USER_" + i)
                         .amount(amount)
                         .timestamp(OffsetDateTime.now().toString())
@@ -174,7 +174,7 @@ public class PaymentServiceImpl implements PaymentService {
                     throw new RuntimeException(e);
                 }
 
-                kt.send(transactionsTopic, transactionId, txnJson);
+                kt.send(transactionsTopic, Integer.toString(transactionId), txnJson);
             }
             return null;
         });
