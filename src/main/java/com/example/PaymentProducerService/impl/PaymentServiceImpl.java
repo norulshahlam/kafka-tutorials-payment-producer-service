@@ -31,6 +31,7 @@ import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.util.Random;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ThreadLocalRandom;
 
 @Slf4j
 @Service
@@ -147,16 +148,17 @@ public class PaymentServiceImpl implements PaymentService {
         log.info("Sample payment event sent to topic: [{}] with payment value: [{}]", paymentRequestTopic, paymentRequestEvent);
     }
 
+    @Transactional("transactionManager")
     @Override
     public void sendTransaction() throws JsonProcessingException {
 
         for (int i = 0; i < 50; i++) {
-            Integer transactionId = new Random().nextInt();
+            Integer transactionId = ThreadLocalRandom.current().nextInt();
 
             /* Random amount between 8000 and 11000 */
             double amount = 8000 + new Random().nextDouble() * (11000 - 8000);
             Transaction transaction = Transaction.builder()
-                    .transactionId(transactionId)
+                    .transactionId(transactionId.toString())
                     .userId("USER_" + i)
                     .amount(amount)
                     .timestamp(OffsetDateTime.now().toString())
