@@ -39,6 +39,8 @@ public class PaymentServiceImpl implements PaymentService {
     private String paymentRequestTopic;
     @Value("${spring.kafka.topic.payment-confirmed}")
     private String paymentValidateTopic;
+    @Value("${spring.kafka.topic.transactions}")
+    private String transactionsTopic;
     private final ModelMapper modelMapper;
     private final PaymentRepository paymentRepository;
     private final KafkaTemplate<Integer, Object> kafkaTemplate;
@@ -118,26 +120,6 @@ public class PaymentServiceImpl implements PaymentService {
         return modelMapper.map(saved, PaymentRequest.class);
     }
 
-    @Override
-    public void sendTransaction() throws JsonProcessingException {
-
-        for (int i = 0; i < 50; i++) {
-            Integer transactionId = new Random().nextInt();
-
-            /* Random amount between 8000 and 11000 */
-            double amount = 8000 + new Random().nextDouble() * (11000 - 8000);
-            Transaction transaction = Transaction.builder()
-                    .transactionId(transactionId)
-                    .userId("USER_" + i)
-                    .amount(amount)
-                    .timestamp(OffsetDateTime.now().toString())
-                    .build();
-            String txnJson = mapper.writeValueAsString(transaction);
-
-            kafkaTemplate.send("transactions", transactionId, txnJson);
-        }
-    }
-
     private void callRemoteService() throws Exception {
         String requestUrl = "http://localhost:8082/status-check/200";
         ResponseEntity<String> response = restTemplate.exchange(requestUrl, HttpMethod.GET, null, String.class);
@@ -165,4 +147,23 @@ public class PaymentServiceImpl implements PaymentService {
         log.info("Sample payment event sent to topic: [{}] with payment value: [{}]", paymentRequestTopic, paymentRequestEvent);
     }
 
+    @Override
+    public void sendTransaction() throws JsonProcessingException {
+
+        for (int i = 0; i < 50; i++) {
+            Integer transactionId = new Random().nextInt();
+
+            /* Random amount between 8000 and 11000 */
+            double amount = 8000 + new Random().nextDouble() * (11000 - 8000);
+            Transaction transaction = Transaction.builder()
+                    .transactionId(transactionId)
+                    .userId("USER_" + i)
+                    .amount(amount)
+                    .timestamp(OffsetDateTime.now().toString())
+                    .build();
+            String txnJson = mapper.writeValueAsString(transaction);
+
+            kafkaTemplate.send(transactionsTopic, transactionId, txnJson);
+        }
+    }
 }
