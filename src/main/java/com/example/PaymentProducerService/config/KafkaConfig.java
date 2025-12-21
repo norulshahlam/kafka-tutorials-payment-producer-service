@@ -76,17 +76,17 @@ public class KafkaConfig {
     }
 
     @Bean
-    ProducerFactory<Integer, Object> producerFactory() {
+    ProducerFactory<String, Object> producerFactory() {
         return new DefaultKafkaProducerFactory<>(producerConfigs());
     }
 
     @Bean
-    KafkaTemplate<Integer, Object> kafkaTemplate(ProducerFactory<Integer, Object> producerFactory) {
+    KafkaTemplate<String, Object> kafkaTemplate(ProducerFactory<String, Object> producerFactory) {
         return new KafkaTemplate<>(producerFactory);
     }
 
     @Bean("kafkaTransactionManager")
-    KafkaTransactionManager<Integer, Object> kafkaTransactionManager(ProducerFactory<Integer, Object> producerFactory) {
+    KafkaTransactionManager<String, Object> kafkaTransactionManager(ProducerFactory<String, Object> producerFactory) {
         return new KafkaTransactionManager<>(producerFactory);
     }
 

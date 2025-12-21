@@ -8,6 +8,8 @@ import com.example.RiskScoringService.error.NotRetryableException;
 import com.example.RiskScoringService.error.RetryableException;
 import com.example.RiskScoringService.events.PaymentConfirmedEvent;
 import com.example.RiskScoringService.events.PaymentRequestEvent;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.example.RiskScoringService.events.Transaction;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -44,22 +46,21 @@ public class PaymentServiceImpl implements PaymentService {
     private String transactionsTopic;
     private final ModelMapper modelMapper;
     private final PaymentRepository paymentRepository;
-    private final KafkaTemplate<Integer, Object> kafkaTemplate;
+    private final KafkaTemplate<String, Object> kafkaTemplate;
     private final RestTemplate restTemplate;
-    private final ObjectMapper mapper;
+    private final ObjectMapper objectMapper;
 
-
-    public PaymentServiceImpl(ModelMapper modelMapper, PaymentRepository paymentRepository, KafkaTemplate<Integer, Object> kafkaTemplate, RestTemplate restTemplate, ObjectMapper mapper) {
+    public PaymentServiceImpl(ModelMapper modelMapper, PaymentRepository paymentRepository, KafkaTemplate<String, Object> kafkaTemplate, RestTemplate restTemplate, ObjectMapper objectMapper) {
         this.modelMapper = modelMapper;
         this.paymentRepository = paymentRepository;
         this.kafkaTemplate = kafkaTemplate;
         this.restTemplate = restTemplate;
-        this.mapper = mapper;
+        this.objectMapper = objectMapper;
     }
 
     @Transactional("transactionManager")
     @Override
-    public PaymentRequest processPayment(PaymentRequest request) {
+    public PaymentRequest processPayment(PaymentRequest request) throws JsonProcessingException {
 
         /* Check new or existing payment */
         if (ObjectUtils.isNotEmpty(request.getId())) {
@@ -80,7 +81,8 @@ public class PaymentServiceImpl implements PaymentService {
         /* request topic */
         PaymentRequestEvent paymentRequestEvent = modelMapper.map(saved, PaymentRequestEvent.class);
         paymentRequestEvent.setStatus("RECEIVED");
-        CompletableFuture<SendResult<Integer, Object>> send = kafkaTemplate.send(paymentRequestTopic, saved.getId(), paymentRequestEvent);
+        String paymentReqString = objectMapper.writeValueAsString(paymentRequestEvent);
+        CompletableFuture<SendResult<String, Object>> send = kafkaTemplate.send(paymentRequestTopic, saved.getId().toString(), paymentReqString);
         send.whenComplete((result, ex) -> {
                     if (ex != null) {
                         log.error("Failed to send payment request event to topic: [{}] with payment value: [{}], error: [{}]", paymentRequestTopic, paymentRequestEvent, ex.getMessage());
@@ -106,7 +108,8 @@ public class PaymentServiceImpl implements PaymentService {
         /* validate topic */
         PaymentConfirmedEvent paymentConfirmedEvent = modelMapper.map(saved, PaymentConfirmedEvent.class);
         paymentConfirmedEvent.setStatus("COMPLETED");
-        CompletableFuture<SendResult<Integer, Object>> send1 = kafkaTemplate.send(paymentValidateTopic, saved.getId(), paymentConfirmedEvent);
+        String confirmed = objectMapper.writeValueAsString(paymentConfirmedEvent);
+        CompletableFuture<SendResult<String, Object>> send1 = kafkaTemplate.send(paymentValidateTopic, saved.getId().toString(), confirmed);
 
         send1.whenComplete((result, ex) -> {
                     if (ex != null) {
@@ -144,7 +147,7 @@ public class PaymentServiceImpl implements PaymentService {
                 .createdAt(OffsetDateTime.now().toString())
                 .updatedAt(OffsetDateTime.now().toString())
                 .build();
-        kafkaTemplate.send(paymentRequestTopic, paymentRequestEvent.getId(), paymentRequestEvent);
+        kafkaTemplate.send(paymentRequestTopic, paymentRequestEvent.getId().toString(), paymentRequestEvent);
         log.info("Sample payment event sent to topic: [{}] with payment value: [{}]", paymentRequestTopic, paymentRequestEvent);
     }
 
@@ -166,7 +169,7 @@ public class PaymentServiceImpl implements PaymentService {
 
                 String txnJson;
                 try {
-                    txnJson = mapper.writeValueAsString(transaction);
+                    txnJson = objectMapper.writeValueAsString(transaction);
                 } catch (JsonProcessingException e) {
                     throw new RuntimeException(e);
                 }
