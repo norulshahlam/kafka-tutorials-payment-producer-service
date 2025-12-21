@@ -148,24 +148,32 @@ public class PaymentServiceImpl implements PaymentService {
         log.info("Sample payment event sent to topic: [{}] with payment value: [{}]", paymentRequestTopic, paymentRequestEvent);
     }
 
-    @Transactional("transactionManager")
     @Override
     public void sendTransaction() throws JsonProcessingException {
 
-        for (int i = 0; i < 50; i++) {
-            Integer transactionId = ThreadLocalRandom.current().nextInt();
+        kafkaTemplate.executeInTransaction(kt -> {
+            for (int i = 0; i < 50; i++) {
 
-            /* Random amount between 8000 and 11000 */
-            double amount = 8000 + new Random().nextDouble() * (11000 - 8000);
-            Transaction transaction = Transaction.builder()
-                    .transactionId(transactionId.toString())
-                    .userId("USER_" + i)
-                    .amount(amount)
-                    .timestamp(OffsetDateTime.now().toString())
-                    .build();
-            String txnJson = mapper.writeValueAsString(transaction);
+                Integer transactionId = ThreadLocalRandom.current().nextInt();
+                double amount = 8000 + ThreadLocalRandom.current().nextDouble(3000);
 
-            kafkaTemplate.send(transactionsTopic, transactionId, txnJson);
-        }
+                Transaction transaction = Transaction.builder()
+                        .transactionId(transactionId.toString())
+                        .userId("USER_" + i)
+                        .amount(amount)
+                        .timestamp(OffsetDateTime.now().toString())
+                        .build();
+
+                String txnJson;
+                try {
+                    txnJson = mapper.writeValueAsString(transaction);
+                } catch (JsonProcessingException e) {
+                    throw new RuntimeException(e);
+                }
+
+                kt.send(transactionsTopic, transactionId, txnJson);
+            }
+            return null;
+        });
     }
 }
