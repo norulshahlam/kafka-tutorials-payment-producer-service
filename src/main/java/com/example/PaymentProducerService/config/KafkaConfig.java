@@ -55,6 +55,8 @@ public class KafkaConfig {
     @Value("${spring.kafka.producer.properties.max.in.flight.requests.per.connection}")
     private int inFlightRequests;
 
+    @Value("${spring.kafka.topic.transactions}")
+    private String transactionTopic;
 
     public Map<String, Object> producerConfigs() {
         Map<String, Object> props = new HashMap<>();
@@ -100,9 +102,9 @@ public class KafkaConfig {
                 .name(paymentRequestTopic)
                 .partitions(3)
                 .replicas(3)
-                .configs(Map.of("min.insync.replicas","2",
-                        "retention.ms","604800000",
-                        "segment.bytes","10485760"))
+                .configs(Map.of("min.insync.replicas", "2",
+                        "retention.ms", "604800000",
+                        "segment.bytes", "10485760"))
                 .build();
     }
 
@@ -112,9 +114,17 @@ public class KafkaConfig {
                 .name(paymentConfirmedTopic)
                 .partitions(3)
                 .replicas(3)
-                .configs(Map.of("min.insync.replicas","2",
-                        "retention.ms","604800000",
-                        "segment.bytes","10485760"))
+                .configs(Map.of("min.insync.replicas", "2",
+                        "retention.ms", "604800000",
+                        "segment.bytes", "10485760"))
                 .build();
     }
+
+
+    @Bean
+    public NewTopic createTransactionTopic() {
+        return new NewTopic(transactionTopic,
+                3, (short) 1);
+    }
+
 }

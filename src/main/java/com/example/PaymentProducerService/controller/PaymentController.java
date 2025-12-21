@@ -10,6 +10,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.time.LocalDateTime;
+import java.util.Random;
+
 @RestController
 @RequestMapping("/payments")
 public class PaymentController {
@@ -24,5 +27,12 @@ public class PaymentController {
     @PostMapping
     public ResponseEntity<PaymentRequest> createPayment(@RequestBody @Valid PaymentRequest request) {
         return ResponseEntity.ok(paymentService.processPayment(request));
+    }
+
+    @Operation(summary = "Send 50 sample payment transaction to Kafka TRANSACTIONS topic.")
+    @PostMapping("/fraud-test")
+    public String sendTransaction() throws Exception {
+        paymentService.sendTransaction();
+        return "✅ Transaction sent to Kafka!";
     }
 }

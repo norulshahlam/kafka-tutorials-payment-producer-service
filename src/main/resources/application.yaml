@@ -28,6 +28,7 @@ spring:
     topic:
       payment-request: payment-request-topic
       payment-confirmed: payment-confirmed-topic
+      transactions: transactions
     producer:
       bootstrap-servers: localhost:9092,localhost:9094,localhost:9096
       key-serializer: org.apache.kafka.common.serialization.IntegerSerializer

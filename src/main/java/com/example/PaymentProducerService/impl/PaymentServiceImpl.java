@@ -8,6 +8,9 @@ import com.example.RiskScoringService.error.NotRetryableException;
 import com.example.RiskScoringService.error.RetryableException;
 import com.example.RiskScoringService.events.PaymentConfirmedEvent;
 import com.example.RiskScoringService.events.PaymentRequestEvent;
+import com.example.RiskScoringService.events.Transaction;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.kafka.clients.producer.RecordMetadata;
@@ -24,7 +27,9 @@ import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestTemplate;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
+import java.util.Random;
 import java.util.concurrent.CompletableFuture;
 
 @Slf4j
@@ -38,12 +43,15 @@ public class PaymentServiceImpl implements PaymentService {
     private final PaymentRepository paymentRepository;
     private final KafkaTemplate<Integer, Object> kafkaTemplate;
     private final RestTemplate restTemplate;
+    private final ObjectMapper mapper;
 
-    public PaymentServiceImpl(ModelMapper modelMapper, PaymentRepository paymentRepository, KafkaTemplate<Integer, Object> kafkaTemplate, RestTemplate restTemplate) {
+
+    public PaymentServiceImpl(ModelMapper modelMapper, PaymentRepository paymentRepository, KafkaTemplate<Integer, Object> kafkaTemplate, RestTemplate restTemplate, ObjectMapper mapper) {
         this.modelMapper = modelMapper;
         this.paymentRepository = paymentRepository;
         this.kafkaTemplate = kafkaTemplate;
         this.restTemplate = restTemplate;
+        this.mapper = mapper;
     }
 
     @Transactional("transactionManager")
@@ -108,6 +116,26 @@ public class PaymentServiceImpl implements PaymentService {
         );
 
         return modelMapper.map(saved, PaymentRequest.class);
+    }
+
+    @Override
+    public void sendTransaction() throws JsonProcessingException {
+
+        for (int i = 0; i < 50; i++) {
+            Integer transactionId = new Random().nextInt();
+
+            /* Random amount between 8000 and 11000 */
+            double amount = 8000 + new Random().nextDouble() * (11000 - 8000);
+            Transaction transaction = Transaction.builder()
+                    .transactionId(transactionId)
+                    .userId("USER_" + i)
+                    .amount(amount)
+                    .timestamp(OffsetDateTime.now().toString())
+                    .build();
+            String txnJson = mapper.writeValueAsString(transaction);
+
+            kafkaTemplate.send("transactions", transactionId, txnJson);
+        }
     }
 
     private void callRemoteService() throws Exception {
