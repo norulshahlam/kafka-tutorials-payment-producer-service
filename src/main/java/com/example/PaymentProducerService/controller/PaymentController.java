@@ -2,6 +2,7 @@ package com.example.PaymentProducerService.controller;
 
 import com.example.PaymentProducerService.dto.PaymentRequest;
 import com.example.PaymentProducerService.service.PaymentService;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -22,7 +23,7 @@ public class PaymentController {
 
     @Operation(summary = "Create a new payment transaction. Status will be set to PENDING as default.")
     @PostMapping
-    public ResponseEntity<PaymentRequest> createPayment(@RequestBody @Valid PaymentRequest request) {
+    public ResponseEntity<PaymentRequest> createPayment(@RequestBody @Valid PaymentRequest request) throws JsonProcessingException {
         return ResponseEntity.ok(paymentService.processPayment(request));
     }
 }
