@@ -130,7 +130,7 @@ public class PaymentServiceImpl implements PaymentService {
         }
 
         if (response.getStatusCode().value() == HttpStatus.OK.value()) {
-            log.info("Received response from risk-scoring service: [{}]", response.getBody());
+            log.info("Received response from risk-scoring service:: [{}]", response.getBody());
         }
     }
 
